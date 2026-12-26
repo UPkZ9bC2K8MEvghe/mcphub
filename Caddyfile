@@ -1,0 +1,4 @@
+{$MCP_DOMAIN:localhost} {
+	encode gzip
+	reverse_proxy mcphub:8080
+}

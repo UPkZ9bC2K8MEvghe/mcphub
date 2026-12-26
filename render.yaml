@@ -1,0 +1,19 @@
+# Render Blueprint：免费档 Docker Web 服务，自带 https://<name>.onrender.com 子域名，无需自有域名。
+# 用法：把仓库推到 GitHub → Render 控制台 New > Blueprint → 选仓库 → 填 MCP_API_KEYS → Deploy。
+# 注意：免费档 15 分钟无流量会休眠，首次请求冷启动约 30–60 秒；出网在海外，访问 ccgp/365area 可能较慢。
+services:
+  - type: web
+    name: mcphub
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: MCP_API_KEYS
+        sync: false
+      - key: MCP_RATE_LIMIT
+        value: "120"
+      - key: MCP_STATELESS
+        value: "true"
+      - key: MCP_JSON_RESPONSE
+        value: "true"

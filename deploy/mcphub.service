@@ -1,0 +1,26 @@
+# systemd 单元示例（不装 Docker 时）：
+#   sudo cp deploy/mcphub.service /etc/systemd/system/mcphub.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now mcphub
+# 假设代码在 /opt/mcphub，venv 在 /opt/mcphub/.venv，环境变量写在 /etc/mcphub.env
+
+[Unit]
+Description=mcphub MCP gateway (6 industry data servers)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mcphub
+Group=mcphub
+WorkingDirectory=/opt/mcphub
+EnvironmentFile=/etc/mcphub.env
+Environment=MCP_HOST=127.0.0.1
+Environment=MCP_PORT=8080
+ExecStart=/opt/mcphub/.venv/bin/python -m mcphub.cli gateway --host 127.0.0.1 --port 8080
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

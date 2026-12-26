@@ -1,0 +1,6 @@
+# 本机验证过的版本组合（2026-12）；升级前请先跑 pytest 与 scripts/verify_deploy.py
+mcp==1.27.0
+httpx==0.28.1
+uvicorn==0.44.0
+starlette==1.0.0
+pytest>=8.0

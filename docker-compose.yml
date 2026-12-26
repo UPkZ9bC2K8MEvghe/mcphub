@@ -1,0 +1,57 @@
+name: mcphub
+
+services:
+  mcphub:
+    build: .
+    image: mcphub:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MCP_TRANSPORT: http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8080"
+    volumes:
+      - mcphub_data:/data
+    expose:
+      - "8080"
+
+  # 方案 A：自有域名 + Caddy 自动 HTTPS（默认，需域名解析到本机）
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - mcphub
+    environment:
+      MCP_DOMAIN: ${MCP_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # 方案 B：免费 Cloudflare Tunnel（需在 CF 控制台建 tunnel 拿 token）
+  # 启动：docker compose --profile tunnel up -d
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - mcphub
+
+  # 方案 B 的临时版：免账号、免域名，重启后 URL 变化，仅适合内测
+  # 启动：docker compose --profile quick up -d && docker compose logs quick-tunnel
+  quick-tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["quick"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://mcphub:8080
+    depends_on:
+      - mcphub
+
+volumes:
+  mcphub_data:
+  caddy_data:
+  caddy_config:

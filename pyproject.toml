@@ -1,0 +1,18 @@
+[project]
+name = "mcphub"
+version = "0.1.0"
+description = "6 个可落地的行业数据 MCP Server：招投标 / 中国关税 / 全球贸易合规 / 美国政府合同 / 临床审批 / 专利 FTO"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=1.20",
+    "httpx>=0.27",
+    "uvicorn>=0.30",
+    "starlette>=0.37",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

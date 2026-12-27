@@ -1,38 +1,46 @@
 # MCP 目录免费提交材料包（SUBMISSION KIT）
 
-> 平台入口与要求在 2026-12-26 实测核对过一遍，以各站当日页面为准。
+> 平台入口与要求在 2026-12-26/27 实测核对，以各站当日页面为准。
 > 原则：**全部只走免费通道**，$29 / $39 / $19 的加急/featured 都不买。
 
-## 0. 提交前必须先完成的 4 件事
+## 0. 当前进度（自动已完成 / 还需账号登录）
 
-1. **GitHub 仓库设为 Public 并 push**。目录方要抓取仓库；之前建议的 Private 不行（至少对外提交的这些平台读不到）。
-2. **Render 已部署上线**，验收 PASS，拿到 `https://<host>.onrender.com`。
-3. **加 LICENSE 文件**（推荐 MIT）。GitHub 仓库页 → Add file → Create new file → 文件名 `LICENSE`，或 Add license 模板。没有 license 的仓库很多目录/企业用户会直接跳过。
-4. **准备一个公开 demo key（建议）**：在 Render 的 `MCP_API_KEYS` 里加一个专供目录与试用者的 key，例如
-   `MCP_API_KEYS=<你的正式key>,mcp_demo_<随机串>`。
-   - 原因：MCP Hunter 等目录会**真的去连你的 MCP 端点**抓 `tools/list` 回执；不给可用 key 它抓不到。
-   - demo key 与正式 key 各自独立限流（`MCP_RATE_LIMIT`），被刷爆只影响 demo key 自己。
+**已自动完成**
+- GitHub 公开仓库：https://github.com/UPkZ9bC2K8MEvghe/mcphub （MIT LICENSE、英文 README、topics、本材料包）
+- 经公网 HTTPS 隧道完整验收：`/healthz` 200、无 Key 401、6 个端点 32 个工具可列出、`sanctions_screen` 真实调用成功（`scripts/demo_tunnel.py`，临时地址，见 `docs/DEPLOYMENT.md` 方案 B2）
+- 修复部署阻断问题：放在域名/反向代理后曾被 FastMCP 的 Host 校验拦下（`421 Invalid Host header`），现默认关闭（可用 `MCP_ALLOWED_HOSTS` 收紧），41 项测试通过
 
-然后替换 `README.md` / `README.en.md` 中的占位符并 push：
+**还需要账号登录才能完成（命令行代不了）**
+
+| 动作 | 为什么必须登录 |
+|---|---|
+| Render 部署（固定 `https://<name>.onrender.com`） | Render 只支持 GitHub OAuth 登录 + 邮箱验证，本机没有 Render 凭据/API Key |
+| MCP Hunter 提交 | 提交页第一步就是 GitHub OAuth 登录（`GET /auth/github`） |
+| ModelScope 广场提交 | 需要魔搭账号（手机号/实名） |
+| mcpservers.org 提交 | 纯网页 React 表单（TanStack server function），没有公开 API |
+| MCP Market 免费提交 | 前端代码确认当前表单只发 `tier:"paid"`（$29 checkout），**没有免费入口**，不付费 |
+| awesome-mcp-servers PR | CONTRIBUTING 要求 Glama listing 回链；目前 `glama.ai/mcp/servers/UPkZ9bC2K8MEvghe/mcphub` 仍是 404（badge 显示 not listed），等自动收录后可用 `gh` 直接开 PR |
+| Smithery | 已并入 Arcade，无公开提交入口 |
+
+**拿到 Render 域名后要替换的占位符**（在 `README.en.md` / `README.md` 中）：
 
 | 占位符 | 替换为 |
 |---|---|
-| `UPkZ9bC2K8MEvghe` | 你的 GitHub 用户名 |
 | `<YOUR_HOST>` / `<host>` | Render 域名（如 `mcphub-xxxx.onrender.com`，不带 `https://`） |
-| `<DEMO_KEY>`（提交时自己拼） | 公开 demo key |
+| demo key | 在 Render 的 `MCP_API_KEYS` 里加一个公开 demo key（与正式 key 逗号分隔，各自独立限流） |
 
-## 1. 平台核对结果（2026-12-26）
+## 1. 平台核对结果（2026-12-27）
 
-| 平台 | 提交入口 | 费用 | 实测要点 | 建议 |
+| 平台 | 提交入口 | 费用 | 实测要点 | 现在状态 |
 |---|---|---|---|---|
-| **MCP Market** | https://mcpmarket.com/submit | 免费；$29 是可选 featured | 表单有 **GitHub repo** 和 **Remote MCP** 两个选项；`$29 one-time` 给「24h 上线 + Official 徽章 + Try Now 外链」，**不买**；站点自称 1M+ 月访问 | 用 GitHub repo 提交（README 里有远程端点更好） |
-| **mcpservers.org** | https://mcpservers.org/submit | 免费（约 2 周审核）；$39 加急不买 | 字段：Server Name / Category（下拉）/ Short Description / Repository, Website or Documentation / Official MCP Registry Name（可选）/ 勾选 *This server supports remote connections* / Contact Email / 选 **Free** | 字段照抄下面第 2 节 |
-| **MCP Hunter** | https://mcp-hunter.com/submit | 免费，每周 10 个免费名额；$19 只是永久 dofollow 链接 + 高亮行，**不买** | 它会给你的 **Streamable HTTP 端点发真实请求**生成带日期的 `tools/list` 回执（≥3 个工具进 sitemap），或提交 stdio 启动命令；人工审核后发布到当周榜单 | 提交远程 URL + demo key 说明；另 `mcphunter.com` 是另一家搜索型目录，可顺手免费提交 |
-| **Smithery** | smithery.ai | — | 站内现在显示 **"Smithery · MCP servers, now part of Arcade"**，公告 MCP Proxy/托管身份 10 月 31 日关停；首页/文档/提交页都找不到公开提交入口（`/submit` `/publish` `/docs` 均 404） | **暂缓**，别为它改代码；等 Arcade 那边重新开放再说 |
-| **awesome-mcp-servers** | https://github.com/punkpeye/awesome-mcp-servers 提 PR | 免费 | CONTRIBUTING 新规：PR **必须**附 Glama 的 MCP server listing 回链（README badge 或官网回链，并在 PR 描述里注明）；仓库必须**公开**且可本地安装运行（纯 remote-only 的去 `awesome-remote-mcp-servers`）；按**字母序**加一行 | 先让 Glama 收录 → README 加 badge → 提 PR；分类用 `### 🔎 Search & Data Extraction` |
-| **ModelScope MCP 广场** | https://modelscope.cn/mcp | 免费 | 需登录魔搭账号（可能要求手机号/实名，以站点为准）；页面是 SPA，按页面里「提交 MCP / 创建 MCP」入口填：名称、简介、仓库、远程 URL 或 stdio 命令、认证方式 | 面向国内用户，建议提交，用中文简介 |
+| **MCP Market** | https://mcpmarket.com/submit | 页面写免费，**实测表单只走 $29 付费 checkout** | 前端代码：`POST /api/submit-url {tier:"paid"}` 后跳转 checkout；有 GitHub repo / Remote MCP 两个选项 | 不提交（不付费），等自然收录 |
+| **mcpservers.org** | https://mcpservers.org/submit | 免费（约 2 周审核）；$39 加急不买 | 网页表单字段：Server Name / Category（下拉）/ Short Description / Repository, Website or Documentation / Official MCP Registry Name（可选）/ 勾选 *This server supports remote connections* / Contact Email / 选 **Free** | 需浏览器提交，字段照抄第 2 节 |
+| **MCP Hunter** | https://mcp-hunter.com/submit | 免费，每周 10 个免费名额；$19 只是永久 dofollow 链接 + 高亮，不买 | 需 GitHub 登录；它会给 **Streamable HTTP 端点发真实请求**生成带日期的 `tools/list` 回执（≥3 个工具进 sitemap），或提交 stdio 命令 | 需 GitHub 登录；另有 `mcphunter.com` 搜索型目录可顺手提交 |
+| **Smithery** | smithery.ai | — | **"Smithery · MCP servers, now part of Arcade"**，MCP Proxy/托管身份 10 月 31 日关停；`/submit` `/publish` `/docs` 均 404 | 暂缓 |
+| **awesome-mcp-servers** | https://github.com/punkpeye/awesome-mcp-servers 提 PR | 免费 | PR 必须附 Glama listing 回链（README badge 或官网回链，PR 描述注明）；仓库必须公开且可本地运行；按字母序一行；分类 `### 🔎 Search & Data Extraction` | 等 Glama 收录（当前 404）后由 gh 提 PR |
+| **ModelScope MCP 广场** | https://modelscope.cn/mcp | 免费 | 需登录魔搭账号；页面为 SPA，按「提交 MCP / 创建 MCP」入口填写 | 需登录 |
 
-> 官方 MCP Registry（registry.modelcontextprotocol.io）也是免费渠道，`mcpservers.org` 有「Official MCP Registry Name」字段可关联；等前面几个跑通后再考虑。
+> 官方 MCP Registry（registry.modelcontextprotocol.io）也是免费渠道，`mcpservers.org` 有「Official MCP Registry Name」字段可关联；等前面跑通后再考虑。
 
 ## 2. 可直接粘贴的文案
 

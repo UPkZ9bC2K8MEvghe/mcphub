@@ -47,3 +47,19 @@ def test_gateway_rate_limit_per_key():
         # 另一个 key 的额度不受影响
         other = client.post("/cn-tariff/mcp", json={}, headers={"x-api-key": "k2"})
         assert other.status_code != 429
+
+
+def test_gateway_accepts_public_host_header():
+    """部署在域名/反向代理之后时，Host 是公网域名，不能返回 421 Invalid Host header。"""
+    app = build_gateway(keys=["secret"], rate_limit_per_min=0)
+    with TestClient(app) as client:
+        resp = client.post(
+            "/cn-tariff/mcp",
+            json={},
+            headers={
+                "x-api-key": "secret",
+                "host": "mcp.example.com",
+                "accept": "application/json, text/event-stream",
+            },
+        )
+        assert resp.status_code not in (401, 421)

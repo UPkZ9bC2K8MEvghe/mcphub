@@ -32,6 +32,8 @@ Replace `<YOUR_HOST>` with your deployed host (for example `https://mcphub-xxxx.
 
 Authentication: send your API key as `x-api-key: <key>` or `Authorization: Bearer <key>`.
 
+Optional: set `MCP_ALLOWED_HOSTS=mcp.example.com` to restrict accepted `Host` headers; by default host validation is disabled so the gateway can sit behind any domain or reverse proxy (auth is enforced by API key).
+
 ### Client configuration
 
 Cursor / Claude Desktop style (`mcp.json`):

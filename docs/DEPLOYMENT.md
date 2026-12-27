@@ -127,6 +127,18 @@ docker compose logs -f quick-tunnel       # 找 https://xxx.trycloudflare.com
 docker compose --profile tunnel up -d
 ```
 
+### 方案 B2：什么都不装、不注册账号的临时公网地址
+
+只想马上有个 HTTPS 地址试效果（不需要 cloudflared、不需要任何账号）：
+
+```powershell
+python scripts/demo_tunnel.py          # 启动网关 + SSH 反向隧道（serveo.net），打印公网地址与 key
+python scripts/demo_tunnel.py --stop   # 停止
+```
+
+地址形如 `https://<随机串>.serveousercontent.com`，写入 `~/.mcphub/demo/url.txt`，key 写入 `~/.mcphub/demo/key.txt`。
+注意：地址每次重启会变、依赖本机开着且进程存活，只适合演示/内测；正式长期使用请用 Render、VPS 或云服务器。
+
 ## 6. 方案 C：不装 Docker，systemd + Caddy
 
 ```bash
@@ -203,6 +215,7 @@ location / {
 | `MCP_RATE_LIMIT` / `--rate-limit` | 每个 Key 每分钟最多请求数（0 不限）；超出返回 429 + `Retry-After` |
 | `MCP_STATELESS=true` | 关闭服务端会话（多副本/无状态部署用） |
 | `MCP_JSON_RESPONSE=true` | 工具结果用 JSON 而不是 SSE 返回（部分网关/代理更友好） |
+| `MCP_ALLOWED_HOSTS` | 可选：逗号分隔的允许 Host。默认关闭 FastMCP 的 Host 校验（否则放在域名/反代后会返回 `421 Invalid Host header`） |
 
 当前实现是**共享密钥列表**，没有账号体系：
 

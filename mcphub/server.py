@@ -6,12 +6,24 @@ import argparse
 import os
 
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 
 from .middleware import AccessMiddleware, configured_keys
 
 
 def _env_flag(name: str) -> bool:
     return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _transport_security() -> TransportSecuritySettings:
+    """默认关闭 DNS rebinding 校验，以便部署在域名/反向代理之后（鉴权靠 API Key）。
+
+    如需限制 Host，可设 MCP_ALLOWED_HOSTS="mcp.example.com,localhost:8080"。
+    """
+    allowed = [h.strip() for h in os.environ.get("MCP_ALLOWED_HOSTS", "").split(",") if h.strip()]
+    if allowed:
+        return TransportSecuritySettings(enable_dns_rebinding_protection=True, allowed_hosts=allowed)
+    return TransportSecuritySettings(enable_dns_rebinding_protection=False)
 
 
 def make_server(name: str, instructions: str, default_port: int) -> FastMCP:
@@ -24,6 +36,7 @@ def make_server(name: str, instructions: str, default_port: int) -> FastMCP:
         port=port,
         stateless_http=_env_flag("MCP_STATELESS"),
         json_response=_env_flag("MCP_JSON_RESPONSE"),
+        transport_security=_transport_security(),
     )
 
 

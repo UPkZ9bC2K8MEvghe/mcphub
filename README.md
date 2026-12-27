@@ -102,6 +102,7 @@ python -m mcphub.cli serve trade-compliance --transport http --port 8013 --api-k
 | `MCP_API_KEYS` | 多个 API Key（逗号分隔），与 `MCP_API_KEY` 合并 |
 | `MCP_RATE_LIMIT` | 每个 Key 每分钟最多请求数，0 不限（超限返回 429） |
 | `MCP_STATELESS` / `MCP_JSON_RESPONSE` | 无状态模式（多副本） / JSON 响应替代 SSE |
+| `MCP_ALLOWED_HOSTS` | 可选：逗号分隔的允许 Host（默认关闭 Host 校验，便于放在域名/反向代理后） |
 | `MCPHUB_CACHE_DIR` | 磁盘缓存目录（默认 `~/.mcphub`） |
 | `MCPHUB_CACHE_TTL` / `MCPHUB_TIMEOUT` / `MCPHUB_MIN_INTERVAL` / `MCPHUB_USER_AGENT` | 缓存秒数 / 超时 / 每域名最小请求间隔 / UA |
 | `SAM_API_KEY` | SAM.gov 采购机会（免费申请） |

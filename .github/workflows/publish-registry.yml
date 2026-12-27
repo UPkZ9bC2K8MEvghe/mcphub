@@ -1,0 +1,40 @@
+name: Publish MCP Registry
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - server.json
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mcp-publisher
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.44/mcp-publisher_linux_amd64.tar.gz" -o publisher.tar.gz
+          tar -xzf publisher.tar.gz
+          sudo install -m 0755 mcp-publisher /usr/local/bin/mcp-publisher
+
+      - name: Validate and publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          mcp-publisher validate server.json
+          mcp-publisher login github-oidc
+          mcp-publisher publish
+
+      - name: Verify registry record
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS "https://registry.modelcontextprotocol.io/v0/servers/io.github.UPkZ9bC2K8MEvghe%2Fmcphub/versions/1.0.0" | tee registry.json
+          python3 -m json.tool registry.json >/dev/null

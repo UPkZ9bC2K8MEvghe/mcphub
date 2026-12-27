@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.UPkZ9bC2K8MEvghe/mcphub",
+  "title": "MCPHub Industry Data",
+  "description": "Real-time bidding, customs, trade compliance, government contracts, clinical and patent MCP.",
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcphub.yunqi-studyroom-9f3a.workers.dev/mcp"
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/UPkZ9bC2K8MEvghe/mcphub",
+    "source": "github"
+  },
+  "websiteUrl": "https://mcphub.yunqi-studyroom-9f3a.workers.dev"
+}

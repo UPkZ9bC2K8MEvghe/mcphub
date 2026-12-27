@@ -30,6 +30,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json
+          import urllib.error
           import urllib.request
 
           BASE = "https://mcphub.yunqi-studyroom-9f3a.workers.dev"
@@ -49,11 +50,16 @@ jobs:
                   headers={
                       "content-type": "application/json",
                       "accept": "application/json, text/event-stream",
+                      "user-agent": "mcphub-verifier/1.0 (+https://github.com/UPkZ9bC2K8MEvghe/mcphub)",
                   },
                   method="POST",
               )
-              with urllib.request.urlopen(request, timeout=50) as response:
-                  return json.loads(response.read())
+              try:
+                  with urllib.request.urlopen(request, timeout=50) as response:
+                      return json.loads(response.read())
+              except urllib.error.HTTPError as error:
+                  print("POST failed", path, error.code, error.read().decode(errors="replace")[:300])
+                  raise
 
           total = 0
           for name, expected in SERVERS:

@@ -1,0 +1,102 @@
+name: Verify Cloudflare deployment
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MCPHUB_BASE_URL: https://mcphub.yunqi-studyroom-9f3a.workers.dev
+    steps:
+      - name: Check health and public pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 3 "$MCPHUB_BASE_URL/healthz" | tee health.json
+          curl -fsS --retry 3 "$MCPHUB_BASE_URL/" -o home.html
+          curl -fsS --retry 3 "$MCPHUB_BASE_URL/privacy" -o privacy.html
+          curl -fsS --retry 3 "$MCPHUB_BASE_URL/r/sample" -o sample.json
+          test -s home.html
+          test -s privacy.html
+          python3 -m json.tool sample.json >/dev/null
+
+      - name: Verify MCP protocol and six servers
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import urllib.request
+
+          BASE = "https://mcphub.yunqi-studyroom-9f3a.workers.dev"
+          SERVERS = [
+              ("cn-bidding", 4),
+              ("cn-tariff", 4),
+              ("trade-compliance", 6),
+              ("us-govcon", 6),
+              ("global-clinical", 6),
+              ("global-patent", 6),
+          ]
+
+          def post(path, payload):
+              request = urllib.request.Request(
+                  BASE + path,
+                  data=json.dumps(payload).encode(),
+                  headers={
+                      "content-type": "application/json",
+                      "accept": "application/json, text/event-stream",
+                  },
+                  method="POST",
+              )
+              with urllib.request.urlopen(request, timeout=50) as response:
+                  return json.loads(response.read())
+
+          total = 0
+          for name, expected in SERVERS:
+              init = post(f"/{name}/mcp", {
+                  "jsonrpc": "2.0", "id": 1, "method": "initialize",
+                  "params": {
+                      "protocolVersion": "2025-06-18",
+                      "capabilities": {},
+                      "clientInfo": {"name": "github-actions-verifier", "version": "1.0"},
+                  },
+              })
+              assert init["result"]["protocolVersion"], (name, init)
+              listing = post(f"/{name}/mcp", {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+              count = len(listing["result"]["tools"])
+              assert count == expected, (name, count, expected)
+              total += count
+              print(f"{name}: tools={count}, protocol={init['result']['protocolVersion']}")
+
+          aggregate = post("/mcp", {"jsonrpc": "2.0", "id": 3, "method": "tools/list"})
+          aggregate_count = len(aggregate["result"]["tools"])
+          assert aggregate_count == total == 32, (aggregate_count, total)
+          print(f"aggregate /mcp: tools={aggregate_count}")
+
+          calls = [
+              ("/trade-compliance/mcp", "hts_lookup", {"query": "85076000", "limit": 2}),
+              ("/trade-compliance/mcp", "sanctions_screen", {"name": "AEROCARIBBEAN AIRLINES"}),
+              ("/cn-tariff/mcp", "hs_detail", {"code": "8517130000"}),
+              ("/global-clinical/mcp", "search_trials", {"condition": "melanoma", "limit": 2}),
+              ("/us-govcon/mcp", "search_awards", {"keyword": "cybersecurity", "limit": 2}),
+              ("/global-patent/mcp", "providers_status", {}),
+              ("/cn-bidding/mcp", "search_bids", {"keyword": "服务器", "scope": "zygg", "category": "gkzb", "pages": 1, "limit": 2}),
+          ]
+          for index, (path, tool, args) in enumerate(calls, start=10):
+              reply = post(path, {
+                  "jsonrpc": "2.0", "id": index, "method": "tools/call",
+                  "params": {"name": tool, "arguments": args},
+              })
+              result = reply["result"]
+              text = result["content"][0]["text"]
+              parsed = json.loads(text)
+              print(f"{tool}: ok={parsed.get('ok')}, error={parsed.get('error')}, source={parsed.get('source')}")
+              assert not result.get("isError"), (tool, text[:500])
+              assert parsed.get("ok"), (tool, text[:500])
+
+          print("PASS: 6 servers, 32 tools, public pages, 7 live tool calls")
+          PY

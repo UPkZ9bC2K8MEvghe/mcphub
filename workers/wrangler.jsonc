@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mcphub",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-26",
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mcphub-data",
+      "database_id": "1aceb9d6-a5eb-4435-a2cb-0ea30fab5ace"
+    }
+  ]
+}

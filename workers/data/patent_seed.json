@@ -1,0 +1,110 @@
+[
+ {
+  "patent_id": "SAMPLE-US-0001",
+  "sample": true,
+  "title": "Solid-state battery separator with ceramic coating",
+  "abstract": "A solid-state battery cell comprising a ceramic-coated separator and a lithium metal anode, improving thermal stability and cycle life.",
+  "assignee": "SAMPLE ENERGY CORP",
+  "assignees": [
+   "SAMPLE ENERGY CORP"
+  ],
+  "cpc": [
+   "H01M10/0562",
+   "H01M50/431"
+  ],
+  "filing_date": "2023-04-12",
+  "grant_date": "2025-02-18",
+  "legal_status": "sample",
+  "provider": "local"
+ },
+ {
+  "patent_id": "SAMPLE-US-0002",
+  "sample": true,
+  "title": "Wireless charging coil with ferrite shielding",
+  "abstract": "A wireless charging coil assembly including a ferrite shield layer and a thermal spreader for reduced eddy current loss.",
+  "assignee": "SAMPLE POWER INC",
+  "assignees": [
+   "SAMPLE POWER INC"
+  ],
+  "cpc": [
+   "H02J50/10",
+   "H01F27/36"
+  ],
+  "filing_date": "2022-09-01",
+  "grant_date": "2024-11-05",
+  "legal_status": "sample",
+  "provider": "local"
+ },
+ {
+  "patent_id": "SAMPLE-CN-0003",
+  "sample": true,
+  "title": "Lithium-ion battery thermal management using phase change material",
+  "abstract": "A battery module with phase change material and a liquid cooling plate for uniform temperature distribution.",
+  "assignee": "SAMPLE BATTERY CO",
+  "assignees": [
+   "SAMPLE BATTERY CO"
+  ],
+  "cpc": [
+   "H01M10/613",
+   "H01M10/6556"
+  ],
+  "filing_date": "2023-08-20",
+  "grant_date": "2025-06-10",
+  "legal_status": "sample",
+  "provider": "local"
+ },
+ {
+  "patent_id": "SAMPLE-US-0004",
+  "sample": true,
+  "title": "Monoclonal antibody formulation with reduced viscosity",
+  "abstract": "A pharmaceutical formulation comprising a monoclonal antibody and a viscosity-reducing excipient for subcutaneous administration.",
+  "assignee": "SAMPLE BIOLOGICS LLC",
+  "assignees": [
+   "SAMPLE BIOLOGICS LLC"
+  ],
+  "cpc": [
+   "A61K39/395",
+   "C07K16/28"
+  ],
+  "filing_date": "2021-03-15",
+  "grant_date": "2024-01-09",
+  "legal_status": "sample",
+  "provider": "local"
+ },
+ {
+  "patent_id": "SAMPLE-US-0005",
+  "sample": true,
+  "title": "Semiconductor package with embedded bridge interconnect",
+  "abstract": "A semiconductor package comprising an embedded bridge die connecting adjacent chiplets on a substrate.",
+  "assignee": "SAMPLE SEMI CORP",
+  "assignees": [
+   "SAMPLE SEMI CORP"
+  ],
+  "cpc": [
+   "H01L23/538",
+   "H01L25/065"
+  ],
+  "filing_date": "2022-01-10",
+  "grant_date": "2024-08-27",
+  "legal_status": "sample",
+  "provider": "local"
+ },
+ {
+  "patent_id": "SAMPLE-US-0006",
+  "sample": true,
+  "title": "Autonomous drone obstacle avoidance using stereo vision",
+  "abstract": "A drone navigation system that fuses stereo vision depth maps with inertial measurements for obstacle avoidance.",
+  "assignee": "SAMPLE ROBOTICS INC",
+  "assignees": [
+   "SAMPLE ROBOTICS INC"
+  ],
+  "cpc": [
+   "G05D1/10",
+   "G06T7/593"
+  ],
+  "filing_date": "2023-02-02",
+  "grant_date": "2025-05-13",
+  "legal_status": "sample",
+  "provider": "local"
+ }
+]

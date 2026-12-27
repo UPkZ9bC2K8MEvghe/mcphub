@@ -141,14 +141,20 @@ export function allPublicTools() {
   return SERVERS.flatMap((server) => publicTools(server, server.name.replace(/-/g, "_")));
 }
 
-export async function callAggregateTool(name: string, args: any, env: Env): Promise<ToolResult> {
+export function aggregateToolTarget(name: string) {
   for (const server of SERVERS) {
     const prefix = `${server.name.replace(/-/g, "_")}__`;
     if (!name.startsWith(prefix)) continue;
-    const localName = name.slice(prefix.length);
-    const tool = server.tools.find((item) => item.name === localName);
-    if (tool) return tool.handler(args ?? {}, env);
+    return { server: server.name, tool: name.slice(prefix.length) };
   }
+  return undefined;
+}
+
+export async function callAggregateTool(name: string, args: any, env: Env): Promise<ToolResult> {
+  const target = aggregateToolTarget(name);
+  if (!target) return fail(`未知工具：${name}`) as ToolResult;
+  const tool = SERVER_MAP.get(target.server)?.tools.find((item) => item.name === target.tool);
+  if (tool) return tool.handler(args ?? {}, env);
   return fail(`未知工具：${name}`) as ToolResult;
 }
 

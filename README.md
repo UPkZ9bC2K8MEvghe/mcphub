@@ -126,6 +126,8 @@ npx --prefix workers wrangler deploy --config workers/wrangler.jsonc
 - 行业端点：`https://mcphub.yunqi-studyroom-9f3a.workers.dev/<server>/mcp`
 - 健康/隐私/样例：`/healthz`、`/privacy`、`/r/sample`
 - HTS 29,861 条与制裁名单 7,250 条存放在 D1；Worker 打包仅约 52 KiB（gzip）。
+- 用量统计：Worker 将 MCP 请求与工具调用按 UTC 日期、行业 Server、工具名累计写入 D1 `usage_daily`。
+- 每周报告：运行 `python scripts/weekly_usage_report.py`，生成最近 7 天总览、6 个行业明细、Top 工具和每日趋势；本机已设置每周一 09:00 自动发送到当前 Codex 对话。
 - `*.workers.dev` 在中国大陆可能无法直连。海外 Claude/Codex/Cursor 与 MCP 目录正常；国内正式使用需在 Cloudflare 绑定自定义域名。
 
 **Claude Code 直接连接**：

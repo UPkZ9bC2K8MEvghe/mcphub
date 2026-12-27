@@ -1,7 +1,7 @@
 import type { Env, ToolResult } from "./types";
 import { fail } from "./util";
 import {
-  SERVERS, SERVER_MAP, allPublicTools, callAggregateTool, callServerTool, publicTools,
+  SERVERS, SERVER_MAP, aggregateToolTarget, allPublicTools, callAggregateTool, callServerTool, publicTools,
 } from "./servers";
 
 const VERSION = "1.0.0";
@@ -58,7 +58,31 @@ function serverInfo(name: string, title: string) {
   return { name, title, version: VERSION };
 }
 
-async function rpc(message: any, env: Env, routeServer: string | null) {
+function incrementStatement(env: Env, day: string, server: string, kind: string, name: string) {
+  return env.DB.prepare(
+    `INSERT INTO usage_daily(day,server,kind,name,count) VALUES (?,?,?,?,1)
+     ON CONFLICT(day,server,kind,name) DO UPDATE SET count=count+1`,
+  ).bind(day, server, kind, name);
+}
+
+function recordRequest(
+  ctx: ExecutionContext,
+  env: Env,
+  server: string,
+  method: string,
+  toolName?: string,
+) {
+  const day = new Date().toISOString().slice(0, 10);
+  const statements = [incrementStatement(env, day, server, "request", method)];
+  if (toolName !== undefined) {
+    statements.push(incrementStatement(env, day, server, "tool_call", toolName));
+  }
+  ctx.waitUntil(
+    env.DB.batch(statements).catch((error) => console.error("[mcphub] usage tracking failed", error)),
+  );
+}
+
+async function rpc(message: any, env: Env, routeServer: string | null, ctx?: ExecutionContext) {
   if (!message || typeof message !== "object" || Array.isArray(message)) {
     return { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request" } };
   }
@@ -71,6 +95,17 @@ async function rpc(message: any, env: Env, routeServer: string | null) {
   if (method.startsWith("notifications/")) return null;
 
   const server = routeServer ? SERVER_MAP.get(routeServer) : undefined;
+  if (ctx) {
+    if (method === "tools/call") {
+      const toolName = typeof params?.name === "string" ? params.name : "";
+      const target = routeServer
+        ? { server: routeServer, tool: toolName }
+        : aggregateToolTarget(toolName) ?? { server: "aggregate", tool: toolName };
+      recordRequest(ctx, env, target.server, method, target.tool);
+    } else {
+      recordRequest(ctx, env, routeServer ?? "aggregate", method);
+    }
+  }
   if (method === "initialize") {
     const requested = typeof params?.protocolVersion === "string" ? params.protocolVersion : "";
     const protocolVersion = PROTOCOLS.includes(requested) ? requested : "2025-06-18";
@@ -104,7 +139,12 @@ async function rpc(message: any, env: Env, routeServer: string | null) {
   return error(-32601, `Method not found: ${method}`);
 }
 
-async function handleMcp(request: Request, env: Env, routeServer: string | null): Promise<Response> {
+async function handleMcp(
+  request: Request,
+  env: Env,
+  routeServer: string | null,
+  ctx: ExecutionContext,
+): Promise<Response> {
   if (request.method === "GET") {
     return response({ error: { code: "METHOD_NOT_ALLOWED", message: "Stateless MCP endpoint: POST JSON-RPC 2.0. Server-initiated SSE is not enabled." } }, 405);
   }
@@ -122,12 +162,12 @@ async function handleMcp(request: Request, env: Env, routeServer: string | null)
   if (Array.isArray(body)) {
     const results = [];
     for (const item of body) {
-      const result = await rpc(item, env, routeServer);
+      const result = await rpc(item, env, routeServer, ctx);
       if (result !== null) results.push(result);
     }
     return results.length ? response(results) : new Response(null, { status: 202, headers: SECURITY_HEADERS });
   }
-  const result = await rpc(body, env, routeServer);
+  const result = await rpc(body, env, routeServer, ctx);
   return result === null
     ? new Response(null, { status: 202, headers: SECURITY_HEADERS })
     : response(result);
@@ -227,7 +267,7 @@ function privacy(): Response {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: SECURITY_HEADERS });
     if (url.pathname === "/" || url.pathname === "/index.html") return landing();
@@ -250,13 +290,13 @@ export default {
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
       if (!allowed(env, request)) return response({ error: { code: "UNAUTHORIZED", message: "Missing or invalid API key." } }, 401);
       if (!rateAllowed(request)) return response({ error: { code: "RATE_LIMITED", message: "Too many requests; limit is 120/minute per IP." } }, 429);
-      return handleMcp(request, env, null);
+      return handleMcp(request, env, null, ctx);
     }
     const match = url.pathname.match(/^\/([a-z0-9-]+)\/mcp\/?$/);
     if (match && SERVER_MAP.has(match[1])) {
       if (!allowed(env, request)) return response({ error: { code: "UNAUTHORIZED", message: "Missing or invalid API key." } }, 401);
       if (!rateAllowed(request)) return response({ error: { code: "RATE_LIMITED", message: "Too many requests; limit is 120/minute per IP." } }, 429);
-      return handleMcp(request, env, match[1]);
+      return handleMcp(request, env, match[1], ctx);
     }
     return response({ error: { code: "NOT_FOUND", message: "Not found. Try /healthz or /mcp." } }, 404);
   },

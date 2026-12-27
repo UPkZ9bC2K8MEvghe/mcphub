@@ -1,5 +1,15 @@
 # 部署到 Cloudflare（免费方案说明）
 
+> **2026-12-27 更新：Workers 重写版已经上线。**
+>
+> - 地址：`https://mcphub.yunqi-studyroom-9f3a.workers.dev/mcp`
+> - 代码：`workers/`（TypeScript，轻量手写 MCP JSON-RPC，避免把 Python SDK 塞进 Worker）
+> - 数据：HTS 29,861 条、制裁名单 7,250 条已导入 Cloudflare D1；小体积种子 JSON 随包
+> - 端点：`/mcp` 聚合 32 个工具；6 个 `/<server>/mcp` 独立端点
+> - 海外公网验收：`.github/workflows/verify-cloudflare.yml`；官方 Registry 发布：`.github/workflows/publish-registry.yml`
+>
+> 下面保留最初的技术评估与 Tunnel 方案，作为背景参考。现阶段首选直接使用已上线的 Workers 版；需要完整 Python 功能或自定义 API Key 时再用 Tunnel / Render / VPS。
+
 结论先说：
 
 - **把本仓库的 Python 代码原样免费跑在 Cloudflare Workers 上：不行。**

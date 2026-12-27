@@ -2,6 +2,8 @@
 
 不做独立网站，把行业数据做成**插在大模型里的实时数据外挂**（MCP Server）。本仓库实现了上一轮调研中选定的 6 个方向，每个都是独立可启动的 MCP Server（stdio / streamable-http），也可当普通 Python 库或 CLI 调用。
 
+**已上线（Cloudflare Workers 免费版）**：`https://mcphub.yunqi-studyroom-9f3a.workers.dev/mcp`。单端点聚合 32 个工具；也可按行业使用 `/<server>/mcp` 六个独立端点。无需 API Key，公开只读访问。官方 MCP Registry 名称：`io.github.UPkZ9bC2K8MEvghe/mcphub@1.0.0`。海外公网验收由 [GitHub Actions](https://github.com/UPkZ9bC2K8MEvghe/mcphub/actions/workflows/verify-cloudflare.yml) 自动执行。
+
 调研背景与完整清单见 [`MCP行业数据插件-可落地项目清单.md`](./MCP行业数据插件-可落地项目清单.md)。
 
 English README: [README.en.md](./README.en.md) ｜ 目录提交材料包（免费渠道）: [docs/SUBMISSION_KIT.md](./docs/SUBMISSION_KIT.md)
@@ -110,7 +112,33 @@ python -m mcphub.cli serve trade-compliance --transport http --port 8013 --api-k
 
 ## 部署上线
 
-推荐用**聚合网关**上线：一个域名、一个端口，6 个端点 `https://<域名>/<server>/mcp`，统一 `x-api-key` 鉴权与限流。
+### Cloudflare Workers（已部署，固定 HTTPS 地址）
+
+```powershell
+# 安装 Worker 依赖
+npm install --prefix workers
+
+# 部署（需要 CLOUDFLARE_API_TOKEN 与 CLOUDFLARE_ACCOUNT_ID）
+npx --prefix workers wrangler deploy --config workers/wrangler.jsonc
+```
+
+- 主端点：`https://mcphub.yunqi-studyroom-9f3a.workers.dev/mcp`（32 个工具，带行业前缀）
+- 行业端点：`https://mcphub.yunqi-studyroom-9f3a.workers.dev/<server>/mcp`
+- 健康/隐私/样例：`/healthz`、`/privacy`、`/r/sample`
+- HTS 29,861 条与制裁名单 7,250 条存放在 D1；Worker 打包仅约 52 KiB（gzip）。
+- `*.workers.dev` 在中国大陆可能无法直连。海外 Claude/Codex/Cursor 与 MCP 目录正常；国内正式使用需在 Cloudflare 绑定自定义域名。
+
+**Claude Code 直接连接**：
+
+```powershell
+claude mcp add --scope user --transport http mcphub-industry https://mcphub.yunqi-studyroom-9f3a.workers.dev/mcp
+```
+
+**Codex / 通用 Streamable HTTP 客户端**：URL 填 `https://mcphub.yunqi-studyroom-9f3a.workers.dev/mcp`。只支持 stdio 的客户端用 `npx -y mcp-remote <URL>` 桥接。
+
+### 自托管聚合网关
+
+也可用**聚合网关**：一个域名、一个端口，6 个端点 `https://<域名>/<server>/mcp`，统一 `x-api-key` 鉴权与限流。
 
 ```powershell
 # 本机起网关
@@ -121,7 +149,7 @@ python scripts/verify_deploy.py http://127.0.0.1:8080 --key your-key --call 'cn-
 ```
 
 - 完整上线步骤（VPS + Docker Compose + Caddy、systemd、用户接入配置、运维、计费）：[docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)
-- 免费方案与 Cloudflare 可行性（Tunnel 免费零改动；Workers 免费版为何跑不了本仓库；Workers 重写评估）：[docs/CLOUDFLARE.md](./docs/CLOUDFLARE.md)
+- Cloudflare 方案、Workers 重写差别与 Tunnel：[docs/CLOUDFLARE.md](./docs/CLOUDFLARE.md)
 - 一条命令起全套：`cp .env.example .env`（填 `MCP_API_KEYS`、`MCP_DOMAIN`）→ `docker compose up -d --build`
 - **没有自有域名**：内测用 Cloudflare quick tunnel（`cloudflared tunnel --url http://127.0.0.1:8080`，免账号）；要固定地址用 Render 免费档（`render.yaml`，得到 `https://<name>.onrender.com`，逐步操作见 [docs/RENDER.md](./docs/RENDER.md)）。Cloudflare 相关见 [docs/CLOUDFLARE.md](./docs/CLOUDFLARE.md) 2.4 节。
 
